@@ -38,7 +38,11 @@ not in this repository; pass their paths. Each request asks the hub for a fresh 
 returns stored answers for repeated requests otherwise; `--cache` allows them). The model's
 answers vary from run to run by one to two points of perfect match: compare three runs with
 three. The scorer counts relations the gold does not have as errors and compares spatial terms;
-`--strict_spatial_terms` lets a wrong or missing term fail the relations. This benchmark scores
+`--strict_spatial_terms` lets a wrong or missing term fail the relations. Objects with the same
+name or bundle are paired one by one (by their properties, then in order); a distance is right
+when both sides are the same length in metres ("1.5 km" = "1500 m", decimals read); a term with
+a compass direction matches only the same direction. The scorer's tests run on a small key table
+of their own (`KEY_TABLE=<bundle sheet.xlsx>` runs the entity tests on a real one). This benchmark scores
 the model's YAML, not what the user gets: the end-to-end benchmark (`e2e/` in `kid2-spot`) runs
 the whole path to the query result.
 
