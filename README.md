@@ -17,34 +17,13 @@ The main steps of the data generation pipeline are the following:
 3) generate_samples_with_gpt.sh: Feed the YAML from 2) to GPT to create natural sentences for training
 4) construct_train_test_split.sh: (Optional) Split the resulting dataset into train & test for model training
 
-For benchmarking, please use the script "run_benchmarking.sh".
+### Benchmarking
 
-### Benchmarking the production model
-
-The model production uses runs behind the LLM hub, called by the central NLP API with its own
-system prompt. `benchmarking/run_hub_predictions.py` sends the gold sentences the same way (same
-prompt, same message, temperature 0) and writes the predictions file `evaluate_results.py` reads:
-
-```bash
-LLMHUB_ENDPOINT=... LLMHUB_KEY=... LLMHUB_MODEL=... \
-python -m benchmarking.run_hub_predictions \
-  --gold_file_path <gold.xlsx> --gold_sheet_name <sheet> \
-  --prompt_file <kid2-spot-central-nlp-api>/data/prompt.txt \
-  --out_file_path benchmarking/results/<name>.jsonl     # add --ipv4 where IPv6 hangs
-```
-
-The gold file and the key table (`--key_table_path`, the bundle sheet the tag search serves) are
-not in this repository; pass their paths. Each request asks the hub for a fresh answer (the hub
-returns stored answers for repeated requests otherwise; `--cache` allows them). The model's
-answers vary from run to run by one to two points of perfect match: compare three runs with
-three. The scorer counts relations the gold does not have as errors and compares spatial terms;
-`--strict_spatial_terms` lets a wrong or missing term fail the relations. Objects with the same
-name or bundle are paired one by one (by their properties, then in order); a distance is right
-when both sides are the same length in metres ("1.5 km" = "1500 m", decimals read); a term with
-a compass direction matches only the same direction. The scorer's tests run on a small key table
-of their own (`KEY_TABLE=<bundle sheet.xlsx>` runs the entity tests on a real one). This benchmark scores
-the model's YAML, not what the user gets: the end-to-end benchmark (`e2e/` in `kid2-spot`) runs
-the whole path to the query result.
+The official benchmark (`benchmarking/`: the scorer `evaluate_results.py`, the production model's
+runner `run_hub_predictions.py`, the gold annotations and their tests) moved, with its history, to
+its own repository, `kid2-spot-benchmark`, next to the end-to-end benchmark; run it from there
+(`./bench full`, or `python -m benchmarking.evaluate_results` as before). `scripts/run_benchmarking.sh`
+and the old tests under `datageneration/tests/benchmarking/` refer to the moved folder.
 
 ---
 
