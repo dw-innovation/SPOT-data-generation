@@ -19,6 +19,29 @@ The main steps of the data generation pipeline are the following:
 
 For benchmarking, please use the script "run_benchmarking.sh".
 
+### Benchmarking the production model
+
+The model production uses runs behind the LLM hub, called by the central NLP API with its own
+system prompt. `benchmarking/run_hub_predictions.py` sends the gold sentences the same way (same
+prompt, same message, temperature 0) and writes the predictions file `evaluate_results.py` reads:
+
+```bash
+LLMHUB_ENDPOINT=... LLMHUB_KEY=... LLMHUB_MODEL=... \
+python -m benchmarking.run_hub_predictions \
+  --gold_file_path <gold.xlsx> --gold_sheet_name <sheet> \
+  --prompt_file <kid2-spot-central-nlp-api>/data/prompt.txt \
+  --out_file_path benchmarking/results/<name>.jsonl     # add --ipv4 where IPv6 hangs
+```
+
+The gold file and the key table (`--key_table_path`, the bundle sheet the tag search serves) are
+not in this repository; pass their paths. Each request asks the hub for a fresh answer (the hub
+returns stored answers for repeated requests otherwise; `--cache` allows them). The model's
+answers vary from run to run by one to two points of perfect match: compare three runs with
+three. The scorer counts relations the gold does not have as errors and compares spatial terms;
+`--strict_spatial_terms` lets a wrong or missing term fail the relations. This benchmark scores
+the model's YAML, not what the user gets: the end-to-end benchmark (`e2e/` in `kid2-spot`) runs
+the whole path to the query result.
+
 ---
 
 ## ⚙️ Environment Variables
