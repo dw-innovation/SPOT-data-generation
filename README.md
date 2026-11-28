@@ -5,7 +5,8 @@
 > **Legacy: this repository is no longer maintained.** Fixes made so far stay, but no new features
 > are added here. The benchmarks (the official benchmark and the end-to-end benchmark) are in
 > `kid2-spot-benchmark`; the tag list (the bundle sheet) is kept in the tag search repository
-> (`kid2-spot-osm-tag-search-api`, `datasets/SPOT_OSM-tag-bundles.csv`).
+> (`kid2-spot-osm-tag-search-api`, `datasets/SPOT_OSM-tag-bundles.csv`), edited there through pull requests;
+> the copy that was here (`datageneration/data/SPOT_OSM-tag-bundles-UPDATED.csv`) is retired.
 
 This repository contains the **synthetic data generation pipeline** for the SPOT system.  
 It creates YAML ↔ natural language sentence pairs for training and fine-tuning large language models (LLMs) on structured geospatial query generation.
